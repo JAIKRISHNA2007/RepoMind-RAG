@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 from fastapi.testclient import TestClient
-from repomind.app import app, generate
+from repomind.app import app, generate, validate_citations, GenerationError
 from repomind.demo import FILES
 
 class ApiTests(unittest.TestCase):
@@ -71,6 +71,51 @@ class ApiTests(unittest.TestCase):
         import asyncio
         with patch("repomind.app.httpx.AsyncClient",MockClient),self.assertRaises(ValueError):
             asyncio.run(generate("q","",[{"id":"S1","path":"a.py","start":1,"end":1,"content":"pass"}],[],"model","test","chat"))
+    def test_grouped_citations_are_normalized(self):
+        sources=[{"id":"S1"},{"id":"S2"}]
+        self.assertEqual(validate_citations("Answer [S1, S2].",sources),"Answer [S1] [S2].")
+        with self.assertRaises(GenerationError):
+            validate_citations("Answer [S1, S99].",sources)
+        with self.assertRaises(GenerationError):
+            validate_citations("Answer [S1] and [S2–S99].",sources)
+    def test_generation_retry_recovers_citation_failure(self):
+        calls=[]
+        def handler(req):
+            calls.append(req)
+            text="No citations yet" if len(calls)==1 else "Checkout reserves stock [S1]."
+            return httpx.Response(200,json={"choices":[{"finish_reason":"stop","message":{"content":text}}]})
+        original=httpx.AsyncClient
+        with patch("repomind.app.httpx.AsyncClient",side_effect=lambda *a,**kw:original(transport=httpx.MockTransport(handler),trust_env=False)):
+            result=self.c.post("/api/chat",json={"files":FILES,"question":"checkout","use_ai":True},headers={"X-Groq-Key":"mock"}).json()
+        self.assertEqual(len(calls),2)
+        self.assertEqual(result["generation"],"groq")
+        self.assertIsNone(result["generation_issue"])
+    def test_authentication_does_not_retry_or_leak_provider_response(self):
+        calls=[]
+        def handler(req):
+            calls.append(req)
+            return httpx.Response(401,json={"error":{"message":"DO_NOT_EXPOSE_THIS"}})
+        original=httpx.AsyncClient
+        with patch("repomind.app.httpx.AsyncClient",side_effect=lambda *a,**kw:original(transport=httpx.MockTransport(handler),trust_env=False)):
+            result=self.c.post("/api/chat",json={"files":FILES,"question":"checkout","use_ai":True},headers={"X-Groq-Key":"mock"}).json()
+        self.assertEqual(len(calls),1)
+        self.assertEqual(result["generation_issue"],"authentication")
+        self.assertEqual(result["generation"],"evidence-only")
+        self.assertNotIn("DO_NOT_EXPOSE_THIS",str(result))
+    def test_truncated_answer_retries_then_reports_precise_fallback(self):
+        calls=[]
+        def handler(req):
+            calls.append(req)
+            return httpx.Response(200,json={"choices":[{"finish_reason":"length","message":{"content":"Partial [S1]"}}]})
+        original=httpx.AsyncClient
+        with patch("repomind.app.httpx.AsyncClient",side_effect=lambda *a,**kw:original(transport=httpx.MockTransport(handler),trust_env=False)):
+            result=self.c.post("/api/chat",json={"files":FILES,"question":"checkout","use_ai":True},headers={"X-Groq-Key":"mock"}).json()
+        self.assertEqual(len(calls),2)
+        self.assertEqual(result["generation_issue"],"truncated_response")
+        self.assertEqual(result["generation"],"evidence-only")
+    def test_upload_size_limit(self):
+        response=self.c.post("/api/upload",content=b"x"*4_000_001)
+        self.assertEqual(response.status_code,413)
     def test_semantic_adapter_fallback(self):
         with patch.dict("os.environ",{"GEMINI_API_KEY":""}):
             d=self.c.post("/api/chat",json={"files":FILES,"question":"checkout","use_semantic":True}).json()

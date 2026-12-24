@@ -17,7 +17,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 Open **http://127.0.0.1:8000**. The sample loads automatically. No key is needed for retrieval, source inspection, ZIP upload or static scanning.
 
-For full conversational RAG, open **Model settings**, enable Groq, enter your own API key and a model ID available in your Groq account, and apply settings. Optional Gemini enables dense semantic retrieval. Keys live only in browser page memory and are sent to the RepoMind API over the current connection; they are never stored in localStorage or in the repository. Alternatively configure keys as process environment variables in a trusted instance. The app never enables providers automatically. Never paste a key into GitHub, a public chat, or a committed file.
+For full conversational RAG, open **Model settings**, enable Groq, enter your own API key and a model ID available in your Groq account, and apply settings. Optional Gemini enables dense semantic retrieval. Keys live only in browser page memory and are sent to the RepoMind API over the current connection; they are never stored in localStorage or in the repository. Alternatively configure keys as process environment variables in a trusted instance. The app never enables providers automatically. Uploading a ZIP switches both providers off until you explicitly enable them again. Never paste a key into GitHub, a public chat, or a committed file.
 
 ```powershell
 # Optional: configure in a trusted PowerShell process for local use.
@@ -40,7 +40,7 @@ GitHub public URL / ZIP / original demo
   -> optional Gemini dense-vector cosine reranking
   -> top 6 source chunks with exact original paths & line ranges
   -> Groq LLM with evidence-only system prompt + chat history
-  -> cited response, citation-ID validation, evidence inspector
+  -> cited response, citation-ID validation and one bounded retry, evidence inspector
 
 Independent Python AST scanner
   -> 10 deterministic rule checks
@@ -48,7 +48,7 @@ Independent Python AST scanner
   -> inspect source or ask a contextual debugging question
 ```
 
-The small repository index is held in the browser page and sent to the stateless API for each request. This supports a serverless deployment without a persistent vector database. Lexical retrieval is always available; a genuine dense embedding provider is optional and currently limited to 100 chunks to bound cost and latency. Evidence-only mode gives ranked source excerpts and matching static signals; it is **not** a generative RAG answer. Groq generates answers only when explicitly enabled and configured. Unknown or insufficient evidence is surfaced instead of inventing a response.
+The small repository index is held in the browser page and sent to the stateless API for each request. This supports a serverless deployment without a persistent vector database. Lexical retrieval is always available; a genuine dense embedding provider is optional and currently limited to 100 chunks to bound cost and latency. Evidence-only mode gives ranked source excerpts and matching static signals; it is **not** a generative RAG answer. Groq generates answers only when explicitly enabled and configured. The generator normalizes grouped source citations, rejects missing or nonexistent IDs, retries transient/invalid/truncated responses once, and reports a safe specific failure reason if evidence-only fallback is necessary. Unknown or insufficient evidence is surfaced instead of inventing a response.
 
 ## Demo sequence
 
@@ -105,7 +105,7 @@ The production demo is hosted at https://repomind-pink.vercel.app/. The API and 
 
 ## Scope and safety
 
-- Up to 120 supported source files, 60 KB per file, 500 KB text, 8 MB compressed ZIP; large files and generated/vendor/dependency folders are skipped. Platforms may impose lower request limits.
+- Up to 120 supported source files, 60 KB per file, 500 KB text, 4 MB custom ZIP (8 MB GitHub archive download); large files and generated/vendor/dependency folders are skipped. Platforms may impose lower request limits.
 - GitHub URL ingestion supports public repositories and the default branch; private repositories can be reviewed locally via authorized ZIP.
 - There is no code execution, shell invocation, automatic dependency installation or automatic fix application. ZIPs are read in memory, never extracted. Symlinks, directory traversal, some obvious secret files and key patterns are excluded. Secret filtering is best-effort, not a complete data-loss prevention solution.
 - Python AST rules are intentionally heuristic. A flagged pattern may be safe in context; a clean scan does not prove correctness.

@@ -165,7 +165,7 @@ def rank(chunks, question, limit=6, dense=None):
     if not chunks:
         return []
     query = expanded(question)
-    symbols = {t for t in re.findall(r"\b[A-Za-z][A-Za-z0-9_]*\b", question) if "_" in t or re.search(r"[a-z][A-Z]", t)}
+    symbols = {t for t in re.findall(r"\b[A-Za-z][A-Za-z0-9_]*\b", question) if t.lower() not in STOP and len(t)>2}
     docs = [collections.Counter(tokens(c["path"] + " " + c["content"])) for c in chunks]
     df = collections.Counter(t for d in docs for t in d)
     n = len(docs)
