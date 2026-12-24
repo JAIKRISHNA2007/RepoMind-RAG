@@ -1,4 +1,5 @@
 import io
+import json
 import asyncio
 import unittest
 import zipfile
@@ -6,7 +7,7 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 from fastapi.testclient import TestClient
-from repomind.app import app, generate, validate_citations, GenerationError
+from repomind.app import app, generate, render_grounded_answer, citation_schema, GenerationError
 from repomind.demo import FILES
 
 class ApiTests(unittest.TestCase):
@@ -71,23 +72,27 @@ class ApiTests(unittest.TestCase):
         import asyncio
         with patch("repomind.app.httpx.AsyncClient",MockClient),self.assertRaises(ValueError):
             asyncio.run(generate("q","",[{"id":"S1","path":"a.py","start":1,"end":1,"content":"pass"}],[],"model","test","chat"))
-    def test_grouped_citations_are_normalized(self):
+    def test_structured_citations_render_and_validate(self):
         sources=[{"id":"S1"},{"id":"S2"}]
-        self.assertEqual(validate_citations("Answer [S1, S2].",sources),"Answer [S1] [S2].")
-        with self.assertRaises(GenerationError):
-            validate_citations("Answer [S1, S99].",sources)
-        with self.assertRaises(GenerationError):
-            validate_citations("Answer [S1] and [S2–S99].",sources)
+        def content(text,ids):
+            return json.dumps({"sections":[{"text":text,"source_ids":ids}]})
+        self.assertEqual(render_grounded_answer(content("Answer",["S1","S2"]),sources),"Answer [S1] [S2]")
+        for invalid in (["S1","S99"],[],[1]):
+            with self.assertRaises(GenerationError):
+                render_grounded_answer(content("Answer",invalid),sources)
+        self.assertEqual(render_grounded_answer(content("The code contains [S99]",["S1"]),sources),"The code contains S99 [S1]")
+        self.assertEqual(citation_schema(sources)["properties"]["sections"]["items"]["properties"]["source_ids"]["items"]["enum"],["S1","S2"])
     def test_generation_retry_recovers_citation_failure(self):
         calls=[]
         def handler(req):
             calls.append(req)
-            text="No citations yet" if len(calls)==1 else "Checkout reserves stock [S1]."
+            text=json.dumps({"sections":[{"text":"Checkout reserves stock.","source_ids":[] if len(calls)==1 else ["S1"]}]})
             return httpx.Response(200,json={"choices":[{"finish_reason":"stop","message":{"content":text}}]})
         original=httpx.AsyncClient
         with patch("repomind.app.httpx.AsyncClient",side_effect=lambda *a,**kw:original(transport=httpx.MockTransport(handler),trust_env=False)):
             result=self.c.post("/api/chat",json={"files":FILES,"question":"checkout","use_ai":True},headers={"X-Groq-Key":"mock"}).json()
         self.assertEqual(len(calls),2)
+        self.assertEqual(json.loads(calls[0].content)["response_format"]["type"],"json_schema")
         self.assertEqual(result["generation"],"groq")
         self.assertIsNone(result["generation_issue"])
     def test_authentication_does_not_retry_or_leak_provider_response(self):

@@ -40,7 +40,7 @@ GitHub public URL / ZIP / original demo
   -> optional Gemini dense-vector cosine reranking
   -> top 6 source chunks with exact original paths & line ranges
   -> Groq LLM with evidence-only system prompt + chat history
-  -> cited response, citation-ID validation and one bounded retry, evidence inspector
+  -> cited response, structured citation-ID validation and one bounded retry, evidence inspector
 
 Independent Python AST scanner
   -> 10 deterministic rule checks
@@ -48,7 +48,7 @@ Independent Python AST scanner
   -> inspect source or ask a contextual debugging question
 ```
 
-The small repository index is held in the browser page and sent to the stateless API for each request. This supports a serverless deployment without a persistent vector database. Lexical retrieval is always available; a genuine dense embedding provider is optional and currently limited to 100 chunks to bound cost and latency. Evidence-only mode gives ranked source excerpts and matching static signals; it is **not** a generative RAG answer. Groq generates answers only when explicitly enabled and configured. The generator normalizes grouped source citations, rejects missing or nonexistent IDs, retries transient/invalid/truncated responses once, and reports a safe specific failure reason if evidence-only fallback is necessary. Unknown or insufficient evidence is surfaced instead of inventing a response.
+The small repository index is held in the browser page and sent to the stateless API for each request. This supports a serverless deployment without a persistent vector database. Lexical retrieval is always available; a genuine dense embedding provider is optional and currently limited to 100 chunks to bound cost and latency. Evidence-only mode gives ranked source excerpts and matching static signals; it is **not** a generative RAG answer. Groq generates answers only when explicitly enabled and configured. The generator requests structured JSON answer sections with validated source IDs (strict JSON Schema for GPT-OSS), rejects missing or nonexistent IDs, retries transient/invalid/truncated responses once, and reports a safe specific failure reason if evidence-only fallback is necessary. Unknown or insufficient evidence is surfaced instead of inventing a response.
 
 ## Demo sequence
 
