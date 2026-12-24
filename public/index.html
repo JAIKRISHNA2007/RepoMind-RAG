@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RepoMind — Codebase intelligence</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true">⌘</span><span>RepoMind<small>Codebase intelligence</small></span></a>
+  <div class="topright"><span class="signal"><span class="dot"></span><span id="connection">Connecting</span></span><button id="settings" class="secondary">Model settings</button></div>
+</header>
+<div class="workspace">
+<aside class="sidebar" aria-label="Repository">
+  <div class="sidehead"><h2>Repository</h2><button class="tiny" id="clearChat">New chat</button></div>
+  <form id="repoForm">
+    <label for="repository">Public GitHub URL</label>
+    <input id="repository" placeholder="owner/repository" autocomplete="off">
+    <button class="primary full" id="importBtn" type="submit">Index repository</button>
+  </form>
+  <div class="import-row"><button id="uploadBtn" class="secondary">Upload ZIP</button><button id="demo" class="secondary">Load demo</button><input id="zip" type="file" accept=".zip,application/zip" hidden></div>
+  <p id="importStatus" class="note" role="status">Source files are read, never executed.</p>
+  <div class="repo-detail">
+    <div class="repo-title"><span class="folder">▱</span><div><strong id="repoName">No repository</strong><small id="commit"></small></div></div>
+    <div class="metrics"><div><b id="files">—</b><span>Files</span></div><div><b id="chunks">—</b><span>Chunks</span></div><div><b id="lines">—</b><span>Lines</span></div></div>
+  </div>
+  <div class="sidehead file-head"><h2>Source explorer</h2><span id="fileCount" class="count">0</span></div>
+  <input id="fileSearch" placeholder="Filter files" aria-label="Filter files">
+  <nav id="fileList" class="file-list" aria-label="Source files"></nav>
+  <div class="privacy">Session-only workspace<br><span>No repository code is executed or saved by RepoMind.</span></div>
+</aside>
+<main class="main">
+  <div class="mainhead"><div><h1>Repository workbench</h1><p id="subtitle">Understand code. Trace bugs. Verify with evidence.</p></div><div class="tabs" role="tablist" aria-label="Mode"><button id="chatTab" role="tab" aria-selected="true" class="active">Ask code</button><button id="scanTab" role="tab" aria-selected="false">Bug scan <span id="scanCount">0</span></button></div></div>
+  <section id="chatPane" class="chat-pane">
+    <div class="messages" id="messages" aria-live="polite">
+      <div id="welcome" class="welcome">
+        <div class="welcome-icon">&lt;/&gt;</div><h2>Ask your codebase.</h2>
+        <p>Explore code, trace an error, or understand how a feature works. Every retrieved source links back to its original file and line range.</p>
+        <div class="examples">
+          <button data-prompt="How does checkout work?"><div><b>Understand a feature</b><small>How does checkout work?</small></div><span class="arr">↗</span></button>
+          <button data-prompt="Why could average_price crash for empty items?"><div><b>Diagnose a crash</b><small>Why could average_price crash?</small></div><span class="arr">↗</span></button>
+          <button data-prompt="Are there any issues with authentication?"><div><b>Investigate logic</b><small>Are there authentication issues?</small></div><span class="arr">↗</span></button>
+        </div>
+      </div>
+    </div>
+    <form id="chatForm" class="composer">
+      <div class="mode-row"><label class="toggle"><input type="checkbox" id="debugMode"> Debug mode</label><span id="generationMode">Evidence-only mode</span></div>
+      <div class="compose-input"><textarea id="question" aria-label="Ask a question" placeholder="Ask a question or paste an error log…" rows="3" maxlength="1800"></textarea><button class="primary" id="send" type="submit">Send ↗</button></div>
+      <span class="composer-note">AI findings are suggestions, not proof of runtime bugs.</span>
+    </form>
+  </section>
+  <section id="scanPane" class="scan-pane" hidden>
+    <div class="scan-intro"><div><h2>Static bug scanner</h2><p>10 Python AST-based checks. Review each signal in the source before fixing it.</p></div><button id="scanRefresh" class="primary">Run scan</button></div>
+    <div class="scan-metrics"><div><span>High priority</span><b id="high">0</b></div><div><span>Review needed</span><b id="medium">0</b></div><div><span>Python files</span><b id="pyCount">0</b></div></div>
+    <label for="severity">Filter findings</label><select id="severity"><option value="all">All findings</option><option value="high">High priority</option><option value="medium">Review needed</option></select>
+    <div id="findings"></div><p id="scanStatus" class="note" role="status"></p>
+  </section>
+</main>
+<aside class="evidence" aria-label="Evidence inspector">
+  <div class="sidehead"><h2>Evidence inspector</h2><span id="sourceCount" class="count">0</span></div>
+  <div id="evidenceEmpty" class="empty"><span>⌕</span><p>Ask a question or select a finding to inspect the exact code behind it.</p></div>
+  <div id="sources"></div>
+  <div id="preview" hidden><div class="preview-head"><strong id="previewPath"></strong><button class="tiny" id="closePreview" aria-label="Close code preview">×</button></div><div id="code" class="code"></div><a id="githubLink" target="_blank" rel="noopener noreferrer" hidden>Open on GitHub ↗</a></div>
+</aside>
+</div>
+<dialog id="modelDialog">
+<form id="modelForm">
+  <div class="dialog-head"><h2>Model settings</h2><button id="closeSettings" type="button" class="tiny" aria-label="Close settings">×</button></div>
+  <p>Use optional Groq generation and Gemini semantic embeddings. Keys are kept in this page’s memory only. Enabling a provider sends relevant repository text to that provider; use public or authorized code.</p>
+  <label class="toggle"><input type="checkbox" id="useAI"> Enable Groq conversational answers</label>
+  <label for="groq">Groq API key (optional with server configuration)</label><input id="groq" type="password" autocomplete="off" placeholder="gsk_…">
+  <label for="model">Groq model ID</label><input id="model" value="openai/gpt-oss-120b" autocomplete="off">
+  <label class="toggle"><input type="checkbox" id="useSemantic"> Enable Gemini dense embeddings</label>
+  <label for="gemini">Gemini API key (optional with server configuration)</label><input id="gemini" type="password" autocomplete="off" placeholder="API key">
+  <button class="primary full" type="submit">Apply settings</button>
+</form>
+</dialog>
+</body>
+</html>
