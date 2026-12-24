@@ -3,6 +3,18 @@
 
 A repository-aware retrieval-augmented chatbot designed for a hands-on RAG demo. Import a public GitHub repository, upload a ZIP of source code, or start with an original, intentionally buggy demo repository. Ask architectural questions, diagnose errors, navigate exact source references, and inspect Python static-analysis findings.
 
+## V2 development roadmap
+
+RepoMind is evolving from the working V1 prototype into a full-stack, free-first RAG platform. These are **planning documents**, not completed V2 features:
+
+- [Roadmap and milestone chart](ROADMAP.md)
+- [Target system architecture](docs/ARCHITECTURE.md)
+- [Free-first stack and service constraints](docs/FREE_STACK.md)
+- [Live project status and model handoff](docs/STATUS.md)
+- [Contributor / AI agent instructions](AGENTS.md)
+
+The current V1 application remains unchanged. Start with P0; preserve V1 while developing V2 on a focused branch.
+
 ## Quick start
 
 Requirements: Python 3.11 or newer, a browser, and optionally Groq and Gemini API keys.
@@ -90,12 +102,12 @@ The automated suite covers six retrieval benchmark queries, source line integrit
 
 ### Verification status at handoff
 
-- Local 30 core/API tests: passed.
+- Latest verified V1: 35 core/API tests and browser smoke passed in [GitHub Actions](https://github.com/JAIKRISHNA2007/RepoMind-RAG/actions/runs/51509247732).
 - JavaScript syntax check: passed.
 - Actual local HTTP smoke checks: assets, demo, health, debug question: passed.
 - GitHub import: mocked HTTP flow passed; verified live on the Vercel deployment with octocat/Spoon-Knife (3 files, fixed commit).
-- Groq and Gemini: mocked branches passed; no live API keys were available in the build environment.
-- Hosted browser smoke test: passed (demo indexing, debug retrieval, clickable exact line citations, contextual follow-up, five static findings, rerun scan, live GitHub import). Local Playwright launcher unavailable; full scripted E2E remains configured for CI.
+- Groq and Gemini: mocked branches passed; both providers were also verified in the live V1 application, including the formerly failing retrieval question after structured citation output.
+- Hosted browser smoke test: passed (demo indexing, debug retrieval, clickable exact line citations, contextual follow-up, five static findings, rerun scan, live GitHub import). Full scripted E2E including ZIP import passed in CI; the final live ZIP retest was interrupted.
 
 ## Deployment
 
