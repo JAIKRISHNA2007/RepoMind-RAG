@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # PostgreSQL with pgvector extension for local development
+  postgres:
+    image: ankane/pgvector:v0.5.1
+    container_name: repomind_postgres
+    environment:
+      POSTGRES_USER: repomind
+      POSTGRES_PASSWORD: repomind_dev_password_change_in_production
+      POSTGRES_DB: repomind_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repomind"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - repomind_network
+
+  # Optional: Redis for caching (not required initially)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: repomind_redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   networks:
+  #     - repomind_network
+
+volumes:
+  postgres_data:
+    driver: local
+  # redis_data:
+  #   driver: local
+
+networks:
+  repomind_network:
+    driver: bridge
+
+# Usage:
+#   docker-compose up -d          # Start services
+#   docker-compose logs -f        # View logs
+#   docker-compose down           # Stop services
+#   docker-compose down -v        # Stop and remove volumes (data loss)
+#
+# Connection string (local):
+#   postgresql://repomind:repomind_dev_password_change_in_production@localhost:5432/repomind_dev
+#
+# Enable pgvector extension (run once):
+#   docker-compose exec postgres psql -U repomind -d repomind_dev -c "CREATE EXTENSION IF NOT EXISTS vector;"
+#
+# V2 migrations:
+#   Place SQL migration files in supabase/migrations/
+#   They will be executed automatically on first container start
+#
+# For Supabase local development (alternative to Docker Compose):
+#   brew install supabase/tap/supabase  # or other install method
+#   supabase init
+#   supabase start
+#   See: https://supabase.com/docs/guides/local-development

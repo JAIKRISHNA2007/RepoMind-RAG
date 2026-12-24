@@ -1,0 +1,169 @@
+{
+  "version": "V1",
+  "date": "2026-12-24",
+  "phase": "P0",
+  "retrieval_method": "BM25 + TF-IDF",
+  "dataset": "CartPilot demo (baseline_questions.json)",
+  "num_questions": 9,
+  "metrics": {
+    "recall_at_3": 0.861,
+    "recall_at_5": 0.861,
+    "recall_at_10": 0.861,
+    "mrr_at_10": 0.944,
+    "avg_latency_ms": 4.93
+  },
+  "per_question_results": [
+    {
+      "id": "Q001",
+      "question": "How does checkout work?",
+      "category": "direct_function",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "latency_ms": 4.366874694824219,
+      "retrieved_paths": [
+        "cartpilot/routes.py",
+        "README.md"
+      ]
+    },
+    {
+      "id": "Q002",
+      "question": "Why could average_price crash for empty items?",
+      "category": "bug_investigation",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "latency_ms": 10.044574737548828,
+      "retrieved_paths": [
+        "cartpilot/pricing.py",
+        "cartpilot/routes.py",
+        "cartpilot/pricing.py",
+        "cartpilot/routes.py",
+        "cartpilot/inventory.py"
+      ]
+    },
+    {
+      "id": "Q003",
+      "question": "How does verify_token authenticate?",
+      "category": "direct_function",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "latency_ms": 4.541873931884766,
+      "retrieved_paths": [
+        "cartpilot/auth.py",
+        "cartpilot/routes.py",
+        "cartpilot/auth.py",
+        "README.md",
+        "cartpilot/routes.py"
+      ]
+    },
+    {
+      "id": "Q004",
+      "question": "Where is stock reserved?",
+      "category": "cross_file",
+      "recall_at_3": 0.5,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.5,
+      "mrr": 1.0,
+      "latency_ms": 2.7043819427490234,
+      "retrieved_paths": [
+        "cartpilot/inventory.py",
+        "cartpilot/inventory.py",
+        "cartpilot/inventory.py",
+        "README.md"
+      ]
+    },
+    {
+      "id": "Q005",
+      "question": "What does discount_percentage return?",
+      "category": "direct_function",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "latency_ms": 2.95257568359375,
+      "retrieved_paths": [
+        "cartpilot/pricing.py",
+        "cartpilot/pricing.py",
+        "cartpilot/auth.py",
+        "cartpilot/auth.py",
+        "cartpilot/pricing.py"
+      ]
+    },
+    {
+      "id": "Q006",
+      "question": "Which test checks total_price?",
+      "category": "test_lookup",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "latency_ms": 8.058547973632812,
+      "retrieved_paths": [
+        "tests/test_pricing.py",
+        "tests/test_pricing.py",
+        "cartpilot/pricing.py",
+        "README.md",
+        "cartpilot/routes.py"
+      ]
+    },
+    {
+      "id": "Q008",
+      "question": "What security issues exist in the authentication?",
+      "category": "bug_investigation",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 1.0,
+      "latency_ms": 5.620002746582031,
+      "retrieved_paths": [
+        "cartpilot/auth.py",
+        "README.md",
+        "cartpilot/auth.py",
+        "cartpilot/routes.py",
+        "cartpilot/routes.py"
+      ]
+    },
+    {
+      "id": "Q009",
+      "question": "Which functions are called by checkout?",
+      "category": "dependency",
+      "recall_at_3": 0.25,
+      "recall_at_5": 0.25,
+      "recall_at_10": 0.25,
+      "mrr": 1.0,
+      "latency_ms": 2.517223358154297,
+      "retrieved_paths": [
+        "cartpilot/routes.py",
+        "README.md"
+      ]
+    },
+    {
+      "id": "Q011",
+      "question": "What external services does the inventory module use?",
+      "category": "architecture",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr": 0.5,
+      "latency_ms": 3.543853759765625,
+      "retrieved_paths": [
+        "README.md",
+        "cartpilot/inventory.py",
+        "cartpilot/inventory.py",
+        "cartpilot/inventory.py",
+        "cartpilot/routes.py"
+      ]
+    }
+  ],
+  "notes": [
+    "V1 uses BM25 + TF-IDF lexical retrieval only",
+    "No dense embeddings in baseline",
+    "Measurements on local machine; latency varies by hardware",
+    "Demo dataset is small (6 files); real-world repos will differ"
+  ]
+}

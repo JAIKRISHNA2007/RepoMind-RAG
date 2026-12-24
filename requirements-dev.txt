@@ -1,0 +1,62 @@
+# RepoMind V2 Development Dependencies
+# Pinned versions for reproducibility and security
+# Generated: 2026-12-24 (P0 baseline)
+# 
+# Update procedure:
+#   1. Review changes in dependencies
+#   2. Run security scan: pip-audit
+#   3. Update this file with specific versions
+#   4. Test locally before committing
+#
+# V1 baseline (from requirements.txt):
+#   fastapi>=0.115,<1
+#   uvicorn>=0.30,<1
+#   httpx[socks]>=0.27,<1
+
+# Core web framework
+fastapi==0.115.6
+uvicorn[standard]==0.30.6
+pydantic==2.10.6
+pydantic-settings==2.7.1
+
+# HTTP client
+httpx[socks]==0.27.3
+
+# Database (V2)
+asyncpg==0.30.0
+sqlalchemy[asyncio]==2.0.36
+psycopg2-binary==2.9.10
+
+# Supabase client (V2)
+supabase==2.14.0
+
+# Vector embeddings (V2)
+sentence-transformers==3.4.0
+pgvector==0.4.0
+
+# Document parsing (V2)
+pypdf==5.3.0
+python-docx==1.1.2
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.24.0
+pytest-cov==7.0.0
+playwright==1.50.0
+
+# Code quality
+ruff==0.9.0
+mypy==1.14.1
+
+# Security
+pip-audit==2.7.3
+
+# Note: V1 also uses these implicitly (not in requirements.txt):
+#   - Standard library: zipfile, json, io, re, collections, asyncio
+#   - For V2 add tree-sitter, tiktoken, etc. in later phases
+
+# Optional local LLM (not required for V2 P0)
+# ollama-python==0.4.4
+
+# Development tools
+ipython==8.31.0

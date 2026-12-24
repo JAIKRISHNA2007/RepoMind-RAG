@@ -1,0 +1,175 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "created": "2026-12-24",
+    "phase": "P0",
+    "description": "Initial evaluation dataset for RepoMind V2 baseline measurements. Uses public CartPilot demo for reproducibility. Future versions will add synthetic multi-repo, cross-file, and adversarial cases.",
+    "source": "repomind/demo.py FILES constant"
+  },
+  "questions": [
+    {
+      "id": "Q001",
+      "category": "direct_function",
+      "question": "How does checkout work?",
+      "gold_passages": [
+        "cartpilot/routes.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 3,
+      "notes": "Direct function lookup; should reliably retrieve routes.py"
+    },
+    {
+      "id": "Q002",
+      "category": "bug_investigation",
+      "question": "Why could average_price crash for empty items?",
+      "gold_passages": [
+        "cartpilot/pricing.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 3,
+      "notes": "Requires understanding ZeroDivisionError; pricing.py has the defect"
+    },
+    {
+      "id": "Q003",
+      "category": "direct_function",
+      "question": "How does verify_token authenticate?",
+      "gold_passages": [
+        "cartpilot/auth.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 3,
+      "notes": "Direct function lookup in auth module"
+    },
+    {
+      "id": "Q004",
+      "category": "cross_file",
+      "question": "Where is stock reserved?",
+      "gold_passages": [
+        "cartpilot/inventory.py",
+        "cartpilot/routes.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 5,
+      "notes": "Requires finding reserve() function and its call site"
+    },
+    {
+      "id": "Q005",
+      "category": "direct_function",
+      "question": "What does discount_percentage return?",
+      "gold_passages": [
+        "cartpilot/pricing.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 3,
+      "notes": "Direct function lookup; pricing module"
+    },
+    {
+      "id": "Q006",
+      "category": "test_lookup",
+      "question": "Which test checks total_price?",
+      "gold_passages": [
+        "tests/test_pricing.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 3,
+      "notes": "Test file lookup; should boost test files"
+    },
+    {
+      "id": "Q007",
+      "category": "unanswerable",
+      "question": "quantum entanglement astronomy",
+      "gold_passages": [],
+      "answerable": false,
+      "expected_in_top_k": 0,
+      "notes": "Completely unrelated; should return no results or abstain"
+    },
+    {
+      "id": "Q008",
+      "category": "bug_investigation",
+      "question": "What security issues exist in the authentication?",
+      "gold_passages": [
+        "cartpilot/auth.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 5,
+      "notes": "Scanner should find RM002 (mutable default argument); generation should explain"
+    },
+    {
+      "id": "Q009",
+      "category": "dependency",
+      "question": "Which functions are called by checkout?",
+      "gold_passages": [
+        "cartpilot/routes.py",
+        "cartpilot/auth.py",
+        "cartpilot/inventory.py",
+        "cartpilot/pricing.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 10,
+      "notes": "Multi-hop: checkout -> verify_token, reserve, total_price, average_price"
+    },
+    {
+      "id": "Q010",
+      "category": "contextual",
+      "question": "Why does it crash?",
+      "gold_passages": [
+        "cartpilot/pricing.py"
+      ],
+      "answerable": "partial",
+      "expected_in_top_k": 5,
+      "notes": "Requires conversation context (prior question about average_price); tests follow-up rewrite",
+      "conversation_context": [
+        {
+          "role": "user",
+          "text": "Explain average_price"
+        }
+      ]
+    },
+    {
+      "id": "Q011",
+      "category": "architecture",
+      "question": "What external services does the inventory module use?",
+      "gold_passages": [
+        "cartpilot/inventory.py"
+      ],
+      "answerable": true,
+      "expected_in_top_k": 3,
+      "notes": "Should identify requests.get to example.com"
+    },
+    {
+      "id": "Q012",
+      "category": "unanswerable",
+      "question": "What is the database schema?",
+      "gold_passages": [],
+      "answerable": false,
+      "expected_in_top_k": 0,
+      "notes": "No database schema in demo; should abstain or indicate insufficient evidence"
+    }
+  ],
+  "evaluation_metrics": {
+    "retrieval": {
+      "recall_at_k": [3, 5, 10],
+      "mrr": "Mean Reciprocal Rank of first gold passage",
+      "ndcg_at_k": [5, 10]
+    },
+    "generation": {
+      "citation_coverage": "% of gold passages cited",
+      "citation_accuracy": "% of citations that reference retrieved sources",
+      "abstention_on_unanswerable": "% correct abstention on Q007, Q012",
+      "contextual_followup": "Q010 uses conversation history"
+    }
+  },
+  "baseline_targets": {
+    "recall_at_10": 0.85,
+    "mrr_at_10": 0.70,
+    "citation_accuracy": 1.0,
+    "abstention_rate": 0.90
+  },
+  "usage_notes": [
+    "Run evaluation with consistent demo FILES data",
+    "Record V1 baseline scores before V2 changes",
+    "Expand dataset in P4 with multi-repo synthetic cases",
+    "Add adversarial/injection examples in P7 security testing",
+    "Manual review required for citation quality (automated LLM judge optional supplement)"
+  ]
+}
